@@ -85,7 +85,7 @@ def layout():
     random.seed(7)
     # El corazón ocupa x ∈ [-1.14, 1.14], y ∈ [-1, 1.24]
     top = document.getElementById("title").offsetHeight + 14
-    avail = H - top - (200 if W < 700 else 80)   # sitio para el texto y el reproductor
+    avail = H - top - (240 if W < 700 else 80)   # sitio para el texto y el reproductor
     R = min(W * 0.47 / 1.14, avail * 0.96 / 2.24)
     CX = W / 2
     CY = top + (avail - 2.24 * R) / 2 + 1.24 * R   # centro del corazón
@@ -313,6 +313,11 @@ def on_message(evt):
     song["got"] = True
     if "playerState" in info:
         song["playing"] = info["playerState"] == 1
+        card = document.getElementById("card")
+        if song["playing"]:
+            card.classList.add("playing")
+        else:
+            card.classList.remove("playing")
     if "currentTime" in info:
         song["time"] = float(info["currentTime"])
         song["stamp"] = window.performance.now() / 1000

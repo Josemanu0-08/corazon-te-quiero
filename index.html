@@ -34,18 +34,32 @@
     #lyric.in { animation: lyricIn .6s ease forwards; }
     @keyframes lyricIn { from { opacity: 0; transform: translateY(10px) scale(.97); filter: blur(4px) }
       to { opacity: 1; transform: none; filter: none } }
-    @media (max-width: 699px) { #lyric { bottom: 136px; } }
-    @media (min-width: 700px) { #lyric { right: 230px; left: 230px; } }
-    #music { position: fixed; right: 10px; bottom: 10px; width: 200px; height: 113px; border: 0;
-      border-radius: 10px; z-index: 3; opacity: .85; box-shadow: 0 0 18px rgba(255,60,130,.35); }
+    @media (max-width: 699px) { #lyric { bottom: 176px; } }
+    @media (min-width: 700px) { #lyric { right: 240px; left: 240px; } }
+    #card { position: fixed; right: 12px; bottom: 12px; z-index: 3; padding: 8px 8px 9px;
+      background: linear-gradient(160deg, rgba(70,10,38,.85), rgba(25,3,14,.9));
+      border: 1px solid rgba(255,130,180,.55); border-radius: 16px;
+      box-shadow: 0 0 22px rgba(255,60,130,.45), inset 0 0 12px rgba(255,120,170,.15); }
+    #card .now { display: flex; align-items: center; gap: 8px; margin: 0 2px 7px; font-size: .78rem;
+      color: #ffd6e5; white-space: nowrap; }
+    #card .now b { color: #fff; font-weight: 700; text-shadow: 0 0 8px rgba(255,255,255,.6); }
+    #card .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+    #card .eq i { width: 3px; height: 4px; background: #ff6fa5; border-radius: 2px; }
+    #card.playing .eq i { animation: eq .9s ease-in-out infinite; }
+    #card.playing .eq i:nth-child(2) { animation-delay: .2s } #card.playing .eq i:nth-child(3) { animation-delay: .45s }
+    @keyframes eq { 0%,100% { height: 3px } 50% { height: 12px } }
+    #music { display: block; width: 200px; height: 113px; border: 0; border-radius: 10px; }
   </style>
 </head>
 <body>
   <div id="title"><small>Para mi persona favorita:</small>María, el amor de mi vida ❤️</div>
   <canvas id="c"></canvas>
-  <iframe id="music" title="Adore You - Harry Styles"
-    src="https://www.youtube.com/embed/iquhBgM-Qv0?enablejsapi=1&playsinline=1&rel=0&loop=1&playlist=iquhBgM-Qv0"
-    allow="autoplay; encrypted-media" allowfullscreen></iframe>
+  <div id="card">
+    <div class="now"><span class="eq"><i></i><i></i><i></i></span>🎵 Sonando: <b>Adore You</b> · Harry Styles</div>
+    <iframe id="music" title="Adore You - Harry Styles"
+      src="https://www.youtube.com/embed/iquhBgM-Qv0?enablejsapi=1&playsinline=1&rel=0&loop=1&playlist=iquhBgM-Qv0"
+      allow="autoplay; encrypted-media" allowfullscreen></iframe>
+  </div>
   <div id="start"><div class="box"><span class="heart">💌</span><p id="start-text">Cargando…</p></div></div>
   <div id="lyric"></div>
   <script type="mpy" src="./main.py" config='{"files": {"./lyrics.lrc": ""}}'></script>
