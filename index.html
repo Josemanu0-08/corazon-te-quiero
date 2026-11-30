@@ -3,34 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Te quiero en 20 idiomas ❤️</title>
-  <meta name="description" content="Un corazón animado hecho con 'Te quiero' en 20 idiomas, programado en Python.">
+  <title>Para María ❤️</title>
+  <meta name="description" content="Para mi persona favorita: María, el amor de mi vida ❤️">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❤️</text></svg>">
   <link rel="stylesheet" href="https://pyscript.net/releases/2024.11.1/core.css">
   <script type="module" src="https://pyscript.net/releases/2024.11.1/core.js"></script>
   <style>
     html, body { margin: 0; height: 100%; background: #0b0208; overflow: hidden;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #ffd6e5; }
-    canvas { display: block; position: fixed; inset: 0; cursor: pointer; }
-    #loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 1.1rem;
-      letter-spacing: .05em; color: #ff8fb8; }
-    #loading span { animation: beat 1s ease-in-out infinite; display: inline-block; }
-    @keyframes beat { 0%,100% { transform: scale(1) } 15% { transform: scale(1.25) } 30% { transform: scale(1) } }
-    #langs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 6px; padding: 10px 12px;
-      overflow-x: auto; scrollbar-width: none; background: linear-gradient(transparent, rgba(11,2,8,.9) 40%); }
-    #langs::-webkit-scrollbar { display: none; }
-    #langs button { flex: 0 0 auto; border: 1px solid rgba(255,120,170,.35); background: rgba(255,80,140,.08);
-      color: #ffd6e5; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .85rem; cursor: pointer; }
-    #langs button.on { background: #ff4f8b; border-color: #ff4f8b; color: #fff; }
-    #hint { position: fixed; top: 12px; left: 0; right: 0; text-align: center; font-size: .85rem;
-      color: rgba(255,214,229,.6); pointer-events: none; }
+    canvas { display: block; position: fixed; inset: 0; }
+    #title { position: fixed; top: 0; left: 0; right: 0; padding: 18px 16px 0; text-align: center;
+      font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.1rem, 4.2vw, 2rem);
+      line-height: 1.25; color: #fff0f6; text-shadow: 0 0 18px rgba(255,80,150,.9); z-index: 2;
+      opacity: 0; transition: opacity 1.5s ease; }
+    #title.show { opacity: 1; }
+    #title small { display: block; font-size: .62em; letter-spacing: .08em; color: #ff9cc2;
+      text-shadow: 0 0 10px rgba(255,80,150,.6); margin-bottom: 4px; }
+    #start { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 50%, #2a0717, #0b0208 70%); cursor: pointer;
+      transition: opacity .8s ease; }
+    #start.hide { opacity: 0; pointer-events: none; }
+    #start .box { text-align: center; }
+    #start .heart { font-size: 64px; display: inline-block; animation: beat 1.1s ease-in-out infinite; }
+    #start p { margin: 14px 0 0; font-size: 1.1rem; letter-spacing: .04em; color: #ffb3cf; }
+    @keyframes beat { 0%,100% { transform: scale(1) } 15% { transform: scale(1.22) } 30% { transform: scale(1) } 45% { transform: scale(1.12) } 60% { transform: scale(1) } }
+    #music { position: fixed; right: 10px; bottom: 10px; width: 200px; height: 113px; border: 0;
+      border-radius: 10px; z-index: 3; opacity: .85; box-shadow: 0 0 18px rgba(255,60,130,.35); }
   </style>
 </head>
 <body>
-  <div id="loading"><div><span>❤️</span>&nbsp; Cargando Python…</div></div>
+  <div id="title"><small>Para mi persona favorita:</small>María, el amor de mi vida ❤️</div>
   <canvas id="c"></canvas>
-  <div id="hint"></div>
-  <div id="langs"></div>
+  <iframe id="music" title="Adore You - Harry Styles"
+    src="https://www.youtube.com/embed/iquhBgM-Qv0?enablejsapi=1&playsinline=1&rel=0&loop=1&playlist=iquhBgM-Qv0"
+    allow="autoplay; encrypted-media" allowfullscreen></iframe>
+  <div id="start"><div class="box"><span class="heart">💌</span><p id="start-text">Cargando…</p></div></div>
   <script type="mpy" src="./main.py"></script>
 </body>
 </html>

@@ -83,9 +83,11 @@ def layout():
     global WORDS, END_WORDS, CX, CY, R
     random.seed(7)
     # El corazón ocupa x ∈ [-1.14, 1.14], y ∈ [-1, 1.24]
-    R = min(W * 0.47 / 1.14, (H - 110) * 0.94 / 2.24)
+    top = document.getElementById("title").offsetHeight + 14
+    avail = H - top - (135 if W < 700 else 24)   # en móvil, deja sitio al reproductor
+    R = min(W * 0.47 / 1.14, avail * 0.96 / 2.24)
     CX = W / 2
-    CY = (H - 60) / 2 + 0.12 * R          # centro visual del corazón
+    CY = top + (avail - 2.24 * R) / 2 + 1.24 * R   # centro del corazón
     base = max(9, R / 8.5)
     gap = base * 0.45
 
@@ -158,15 +160,25 @@ def layout():
                               "light": 60 + int(18 * size / base)})
                 x += wdt + gap
 
-    # Orden de aparición aleatorio, como si se fuera encendiendo
-    order = list(range(len(words)))
-    for i in range(len(order) - 1, 0, -1):
-        j = int(random.random() * (i + 1))
-        order[i], order[j] = order[j], order[i]
-    for k, idx in enumerate(order):
-        words[idx]["delay"] = 0.2 + k * (4.5 / max(1, len(words)))
+    # Orden de aparición: en espiral, desde fuera hasta el centro
+    turns = 3.0
+    rmax = 0.001
+    for w in words:
+        dx = (w["x"] - CX) / R
+        dy = (w["y"] - CENTER["y"]) / R
+        w["r"] = math.sqrt(dx * dx + dy * dy)
+        w["a"] = ((math.atan2(dy, dx) + math.pi / 2) / (2 * math.pi)) % 1.0  # 0 = arriba
+        rmax = max(rmax, w["r"])
+    for w in words:
+        s = (1 - w["r"] / rmax) * turns           # posición aproximada en la espiral
+        k = int(math.floor(s - w["a"] + 0.5))      # vuelta de la espiral más cercana
+        w["key"] = k + w["a"]
+    words.sort(key=lambda w: w["key"])
+    total = 7.0
+    for i, w in enumerate(words):
+        w["delay"] = 0.4 + i * (total / max(1, len(words)))
     WORDS = words
-    END_WORDS = 5.0
+    END_WORDS = total + 0.8
 
 
 PARTICLES = []
@@ -193,9 +205,12 @@ def clamp(v):
 
 def draw(now):
     global t0
-    if t0 is None:
-        t0 = now
-    t = now - t0
+    if not started:
+        t = -1.0
+    else:
+        if t0 is None:
+            t0 = now
+        t = now - t0
 
     # Fondo
     g = ctx.createRadialGradient(CX, CY, 0, CX, CY, max(W, H) * 0.7)
@@ -262,39 +277,24 @@ def frame(ts):
 frame_proxy = create_proxy(frame)
 
 
-def restart(evt):
-    global t0
+started = False
+
+
+def start(evt):
+    """Al tocar: empieza la canción y la animación (los navegadores exigen un toque para el sonido)."""
+    global started, t0
+    if started:
+        return
+    started = True
     t0 = None
+    music = document.getElementById("music")
+    music.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', "*")
+    document.getElementById("start").classList.add("hide")
+    document.getElementById("title").classList.add("show")
 
 
-# Botones de idiomas: "¿Encuentras el tuyo?"
-langs = document.getElementById("langs")
-hint = document.getElementById("hint")
-buttons = []
-HINT = "¿Encuentras tu idioma? · Toca el corazón para repetir"
-
-
-def make_handler(i):
-    def handler(evt):
-        global selected
-        selected = -1 if selected == i else i
-        for j, b in enumerate(buttons):
-            b.className = "on" if j == selected else ""
-        hint.textContent = (PHRASES[i][0] + ": " + PHRASES[i][1]) if selected >= 0 else HINT
-    return create_proxy(handler)
-
-
-for i, (lang, text) in enumerate(PHRASES):
-    b = document.createElement("button")
-    b.textContent = lang
-    b.title = text
-    b.onclick = make_handler(i)
-    langs.appendChild(b)
-    buttons.append(b)
-
-hint.textContent = HINT
-canvas.onclick = create_proxy(restart)
+document.getElementById("start").onclick = create_proxy(start)
+document.getElementById("start-text").textContent = "Toca para abrir ❤️"
 window.onresize = create_proxy(resize)
 resize()
-document.getElementById("loading").remove()
 window.requestAnimationFrame(frame_proxy)
