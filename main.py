@@ -1,5 +1,6 @@
 # Corazón de "Te quiero" en 20 idiomas — hecho en Python (PyScript / MicroPython)
 # Las palabras se colocan rectas, en filas centradas que rellenan la forma del corazón.
+import json
 import math
 import random
 from pyscript import document, window
@@ -84,7 +85,7 @@ def layout():
     random.seed(7)
     # El corazón ocupa x ∈ [-1.14, 1.14], y ∈ [-1, 1.24]
     top = document.getElementById("title").offsetHeight + 14
-    avail = H - top - (135 if W < 700 else 24)   # en móvil, deja sitio al reproductor
+    avail = H - top - (200 if W < 700 else 80)   # sitio para el texto y el reproductor
     R = min(W * 0.47 / 1.14, avail * 0.96 / 2.24)
     CX = W / 2
     CY = top + (avail - 2.24 * R) / 2 + 1.24 * R   # centro del corazón
@@ -269,8 +270,85 @@ def draw(now):
     ctx.shadowBlur = 0
 
 
+# ---------- Texto sincronizado con la canción (archivo lyrics.lrc) ----------
+def load_lrc(path):
+    """Lee líneas con formato [mm:ss.xx] texto y las devuelve ordenadas por tiempo."""
+    lines = []
+    try:
+        with open(path) as f:
+            for raw in f.read().split("\n"):
+                raw = raw.strip()
+                while raw.startswith("[") and "]" in raw:
+                    tag = raw[1:raw.index("]")]
+                    raw_rest = raw[raw.index("]") + 1:]
+                    try:
+                        mm, ss = tag.split(":")
+                        lines.append([int(mm) * 60 + float(ss), raw_rest.strip()])
+                    except Exception:
+                        pass
+                    raw = raw_rest.strip() if raw_rest.strip().startswith("[") else ""
+    except Exception:
+        pass
+    lines.sort(key=lambda x: x[0])
+    return lines
+
+
+LYRICS = load_lrc("lyrics.lrc")
+lyric_el = document.getElementById("lyric")
+song = {"time": 0.0, "stamp": 0.0, "playing": False, "got": False, "asked": -10.0}
+current_line = -1
+
+
+def on_message(evt):
+    """El reproductor de YouTube nos dice por qué segundo de la canción va."""
+    try:
+        if "youtube.com" not in str(evt.origin):
+            return
+        data = json.loads(evt.data)
+    except Exception:
+        return
+    info = data.get("info") if isinstance(data, dict) else None
+    if not isinstance(info, dict):
+        return
+    song["got"] = True
+    if "playerState" in info:
+        song["playing"] = info["playerState"] == 1
+    if "currentTime" in info:
+        song["time"] = float(info["currentTime"])
+        song["stamp"] = window.performance.now() / 1000
+
+
+window.addEventListener("message", create_proxy(on_message))
+
+
+def update_lyrics(now):
+    global current_line
+    if not started:
+        return
+    music = document.getElementById("music")
+    if not song["got"] and now - song["asked"] > 1:
+        song["asked"] = now
+        music.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}', "*")
+    pos = song["time"] + ((now - song["stamp"]) if song["playing"] else 0)
+    idx = -1
+    for i, (tm, _) in enumerate(LYRICS):
+        if tm <= pos:
+            idx = i
+        else:
+            break
+    if idx != current_line:
+        current_line = idx
+        text = LYRICS[idx][1] if idx >= 0 else ""
+        lyric_el.classList.remove("in")
+        lyric_el.offsetWidth  # reinicia la animación de entrada
+        lyric_el.textContent = text
+        if text:
+            lyric_el.classList.add("in")
+
+
 def frame(ts):
     draw(ts / 1000)
+    update_lyrics(ts / 1000)
     window.requestAnimationFrame(frame_proxy)
 
 

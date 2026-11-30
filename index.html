@@ -27,6 +27,15 @@
     #start .heart { font-size: 64px; display: inline-block; animation: beat 1.1s ease-in-out infinite; }
     #start p { margin: 14px 0 0; font-size: 1.1rem; letter-spacing: .04em; color: #ffb3cf; }
     @keyframes beat { 0%,100% { transform: scale(1) } 15% { transform: scale(1.22) } 30% { transform: scale(1) } 45% { transform: scale(1.12) } 60% { transform: scale(1) } }
+    #lyric { position: fixed; left: 12px; right: 12px; bottom: 26px; z-index: 2; text-align: center;
+      font-weight: 800; font-size: clamp(1.05rem, 3.6vw, 1.9rem); line-height: 1.25; color: #fff;
+      text-shadow: 0 0 6px #fff, 0 0 16px rgba(255,255,255,.85), 0 0 32px rgba(255,120,180,.9);
+      pointer-events: none; opacity: 0; }
+    #lyric.in { animation: lyricIn .6s ease forwards; }
+    @keyframes lyricIn { from { opacity: 0; transform: translateY(10px) scale(.97); filter: blur(4px) }
+      to { opacity: 1; transform: none; filter: none } }
+    @media (max-width: 699px) { #lyric { bottom: 136px; } }
+    @media (min-width: 700px) { #lyric { right: 230px; left: 230px; } }
     #music { position: fixed; right: 10px; bottom: 10px; width: 200px; height: 113px; border: 0;
       border-radius: 10px; z-index: 3; opacity: .85; box-shadow: 0 0 18px rgba(255,60,130,.35); }
   </style>
@@ -38,6 +47,7 @@
     src="https://www.youtube.com/embed/iquhBgM-Qv0?enablejsapi=1&playsinline=1&rel=0&loop=1&playlist=iquhBgM-Qv0"
     allow="autoplay; encrypted-media" allowfullscreen></iframe>
   <div id="start"><div class="box"><span class="heart">💌</span><p id="start-text">Cargando…</p></div></div>
-  <script type="mpy" src="./main.py"></script>
+  <div id="lyric"></div>
+  <script type="mpy" src="./main.py" config='{"files": {"./lyrics.lrc": ""}}'></script>
 </body>
 </html>

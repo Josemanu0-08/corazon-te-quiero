@@ -6,7 +6,8 @@ Un corazón animado hecho con "Te quiero" en 20 idiomas, programado en **Python*
 - `main.py`: todo el código de la animación (curva del corazón, latido, idiomas).
 - `index.html`: la página que carga Python en el navegador.
 
-Toca un idioma abajo para encontrarlo en el corazón, o toca el corazón para repetir la animación.
+- `lyrics.lrc`: las frases que salen abajo sincronizadas con la canción.
+  Cada línea es `[minutos:segundos] texto`, por ejemplo `[01:08.00]Mi persona favorita`.
 
 ## Probarlo en tu ordenador
 
